@@ -1,0 +1,26 @@
+[project]
+name = "comfyui-janus-convrot"
+description = "ComfyUI custom nodes for DeepSeek Janus-1.3B and Janus-Pro with native ConvRot (INT8 / INT6 / INT4) & BF16 support, transformers 5.x compatibility, T2I, VQA Understanding, and EN/ZH chat."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = [
+    "comfy-kitchen>=0.2.41",
+    "transformers>=4.45.0",
+    "timm>=0.9.16",
+    "safetensors>=0.4.3",
+    "huggingface_hub",
+    "einops",
+    "pillow",
+    "numpy",
+    "attrdict",
+]
+
+[project.urls]
+Repository = "https://github.com/SUSSYEATING/ComfyUI-Janus-ConvRot"
+Documentation = "https://huggingface.co/SUSSYEATING/Janus-1.3B-ConvRot"
+"Bug Tracker" = "https://github.com/SUSSYEATING/ComfyUI-Janus-ConvRot/issues"
+
+[tool.comfy]
+PublisherId = "sussyeating"
+DisplayName = "ComfyUI Janus ConvRot"
+Icon = ""

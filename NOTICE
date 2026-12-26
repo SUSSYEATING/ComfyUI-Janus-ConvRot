@@ -1,0 +1,8 @@
+ComfyUI-Janus-ConvRot
+Copyright (c) 2026 SUSSYEATING
+
+Includes MIT-licensed modeling and utility code adapted from:
+- deepseek-ai/Janus (https://github.com/deepseek-ai/Janus, MIT License — LICENSE-CODE)
+
+DeepSeek Janus model weights are distributed separately on Hugging Face under the
+DeepSeek Model License Agreement v1.0.
