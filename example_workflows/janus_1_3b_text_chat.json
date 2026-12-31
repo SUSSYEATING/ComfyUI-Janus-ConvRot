@@ -1,0 +1,465 @@
+{
+  "id": "f7a440de-a42c-52a2-8fe4-609805d79846",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "af4b59d0-8b2d-53c3-8a01-dc39808fcc0b",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        500,
+        280
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "label": "Prompt",
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Answer",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            1
+          ],
+          "slot_index": 0,
+          "label": "Answer"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": [],
+        "control_after_generate": "randomize"
+      },
+      "title": "Janus-1.3B Text Chat",
+      "widgets_values": [
+        "Explain in two sentences why tides on Earth occur twice a day.",
+        42
+      ],
+      "widgets_values_named": {
+        "prompt": "Explain in two sentences why tides on Earth occur twice a day.",
+        "seed": 42
+      }
+    },
+    {
+      "id": 2,
+      "type": "PreviewAny",
+      "pos": [
+        570,
+        0
+      ],
+      "size": [
+        460,
+        280
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "title": "Answer",
+      "widgets_values": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        365
+      ],
+      "size": [
+        500,
+        160
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "title": "Janus-1.3B Text Chat",
+      "widgets_values": [
+        "### DeepSeek Janus-1.3B (INT8 ConvRot) — Text Chat\n- **Model:** `janus-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/`.\n- **Custom Node:** `ComfyUI-Janus-ConvRot`."
+      ],
+      "widgets_values_named": {
+        "text": "### DeepSeek Janus-1.3B (INT8 ConvRot) — Text Chat\n- **Model:** `janus-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/`.\n- **Custom Node:** `ComfyUI-Janus-ConvRot`."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        80,
+        60
+      ]
+    },
+    "workflowRendererVersion": "LG",
+    "ue_links": []
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "af4b59d0-8b2d-53c3-8a01-dc39808fcc0b",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 2,
+          "lastLinkId": 4,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Janus-1.3B Text Chat",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            104
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1030,
+            0,
+            180,
+            100
+          ]
+        },
+        "inputs": [
+          {
+            "id": "dd72792b-19c1-5341-bb0b-ef0c8b6832b5",
+            "name": "prompt",
+            "type": "STRING",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Prompt",
+            "localized_name": "Prompt"
+          },
+          {
+            "id": "b30573c5-4ae8-5824-b2f1-29d22caf79e1",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "24c1c6f1-7bf6-57c7-8dd7-3ce36496db8e",
+            "name": "text",
+            "type": "STRING",
+            "linkIds": [
+              4
+            ],
+            "pos": [
+              1050,
+              30
+            ],
+            "label": "Answer"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "JanusModelLoader",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              380,
+              150
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "checkpoint",
+                "name": "checkpoint",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "checkpoint"
+                }
+              },
+              {
+                "localized_name": "base_config",
+                "name": "base_config",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "base_config"
+                }
+              },
+              {
+                "localized_name": "dtype",
+                "name": "dtype",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "dtype"
+                }
+              },
+              {
+                "localized_name": "preunpack_w8",
+                "name": "preunpack_w8",
+                "type": "BOOLEAN",
+                "link": null,
+                "shape": 7,
+                "widget": {
+                  "name": "preunpack_w8"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "janus_model",
+                "name": "janus_model",
+                "type": "JANUS_PIPE",
+                "links": [
+                  1
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusModelLoader",
+              "models": [
+                {
+                  "name": "janus-1.3b-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/Janus-1.3B-ConvRot/resolve/main/janus-1.3b-int8-convrot.safetensors",
+                  "directory": "janus",
+                  "hash": "5d24f6afc037d040e1c92a1243434c93530c7a544b7ed94ba4344df9481206e7",
+                  "hash_type": "SHA256"
+                }
+              ]
+            },
+            "title": "Janus Model Loader",
+            "widgets_values": [
+              "janus-1.3b-int8-convrot.safetensors",
+              "auto",
+              "bfloat16",
+              false
+            ]
+          },
+          {
+            "id": 2,
+            "type": "JanusTextGeneration",
+            "pos": [
+              450,
+              0
+            ],
+            "size": [
+              400,
+              260
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "janus_model",
+                "name": "janus_model",
+                "type": "JANUS_PIPE",
+                "link": 1
+              },
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "link": 2,
+                "widget": {
+                  "name": "prompt"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 3,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "max_new_tokens",
+                "name": "max_new_tokens",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "max_new_tokens"
+                }
+              },
+              {
+                "localized_name": "do_sample",
+                "name": "do_sample",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "do_sample"
+                }
+              },
+              {
+                "localized_name": "temperature",
+                "name": "temperature",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "temperature"
+                }
+              },
+              {
+                "localized_name": "top_p",
+                "name": "top_p",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "top_p"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "text",
+                "name": "text",
+                "type": "STRING",
+                "links": [
+                  4
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusTextGeneration"
+            },
+            "title": "Janus Text Chat",
+            "widgets_values": [
+              "Explain in two sentences why tides on Earth occur twice a day.",
+              42,
+              "randomize",
+              256,
+              false,
+              0.7,
+              0.95
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 0,
+            "type": "JANUS_PIPE"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 3,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 2,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 4,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "STRING"
+          }
+        ]
+      }
+    ]
+  }
+}

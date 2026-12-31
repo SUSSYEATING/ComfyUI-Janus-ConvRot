@@ -54,8 +54,9 @@ Drag any image below into ComfyUI to load the workflow, or download the JSON dir
 
 <table>
 <tr>
-<td align="center"><img src="example_workflows/janus_1_3b_t2i.png" width="190" alt="Text to Image"><br><b>Text to Image</b><br><a href="example_workflows/janus_1_3b_t2i.json">JSON</a> · <a href="example_workflows/janus_1_3b_t2i.png">PNG</a></td>
-<td align="center"><img src="example_workflows/janus_1_3b_understanding.png" width="190" alt="Understanding"><br><b>Understanding</b><br><a href="example_workflows/janus_1_3b_understanding.json">JSON</a> · <a href="example_workflows/janus_1_3b_understanding.png">PNG</a></td>
+<td align="center"><img src="example_workflows/janus_1_3b_t2i.png" width="180" alt="Text to Image"><br><b>Text to Image</b><br><a href="example_workflows/janus_1_3b_t2i.json">JSON</a> · <a href="example_workflows/janus_1_3b_t2i.png">PNG</a></td>
+<td align="center"><img src="example_workflows/janus_1_3b_understanding.png" width="180" alt="Understanding"><br><b>Understanding</b><br><a href="example_workflows/janus_1_3b_understanding.json">JSON</a> · <a href="example_workflows/janus_1_3b_understanding.png">PNG</a></td>
+<td align="center"><img src="example_workflows/janus_1_3b_text_chat.png" width="180" alt="Text Chat"><br><b>Text Chat</b><br><a href="example_workflows/janus_1_3b_text_chat.json">JSON</a> · <a href="example_workflows/janus_1_3b_text_chat.png">PNG</a></td>
 </tr>
 </table>
 
