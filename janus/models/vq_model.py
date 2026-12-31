@@ -283,10 +283,11 @@ class VectorQuantizer(nn.Module):
 
     def get_codebook_entry(self, indices, shape=None, channel_first=True):
         # shape = (batch, channel, height, width) if channel_first else (batch, height, width, channel)
+        w = self.embedding.weight.to(device=indices.device)
         if self.l2_norm:
-            embedding = F.normalize(self.embedding.weight, p=2, dim=-1)
+            embedding = F.normalize(w, p=2, dim=-1)
         else:
-            embedding = self.embedding.weight
+            embedding = w
         z_q = embedding[indices]  # (b*h*w, c)
 
         if shape is not None:

@@ -1,6 +1,6 @@
 # ComfyUI-Janus-ConvRot
 
-ComfyUI custom nodes for **[DeepSeek Janus-1.3B](https://huggingface.co/deepseek-ai/Janus-1.3B)** and **Janus-Pro** — supporting both **BF16** and single-file **ConvRot (`INT8`, `INT6`, `INT4`)** checkpoints via `comfy-kitchen` with built-in **`transformers >= 5.x` / Python 3.12+ compatibility** (no broken `git+https://github.com/deepseek-ai/Janus.git` install required).
+ComfyUI custom nodes for **[DeepSeek Janus-1.3B](https://huggingface.co/deepseek-ai/Janus-1.3B)** and **Janus-Pro** — supporting both **BF16** and single-file **ConvRot (`INT8`, `INT6`, `INT4`)** checkpoints via `comfy-kitchen` with native ComfyUI DynamicVRAM streaming (`CoreModelPatcher` / `ModelPatcherDynamic`) and **`transformers >= 5.x` / Python 3.10–3.14 compatibility** (no broken `git+https://github.com/deepseek-ai/Janus.git` install required).
 
 ---
 
@@ -45,6 +45,19 @@ pip install -r ComfyUI-Janus-ConvRot/requirements.txt
 1. Place any Janus `.safetensors` checkpoint (e.g. `janus-1.3b-int8-convrot.safetensors`, `int6`, or `int4`) into `ComfyUI/models/janus/` (or `ComfyUI/models/diffusion_models/`).
 2. On first load, only the lightweight config & tokenizer files (~5 MB) download automatically from Hugging Face Hub and reuse offline afterward.
 3. Restart ComfyUI and search under the **Janus** node category.
+
+---
+
+## Example Workflows
+
+Drag any image below into ComfyUI to load the workflow, or download the JSON directly. Also available in ComfyUI's **Templates** browser after installing the node pack.
+
+<table>
+<tr>
+<td align="center"><img src="example_workflows/janus_1_3b_t2i.png" width="190" alt="Text to Image"><br><b>Text to Image</b><br><a href="example_workflows/janus_1_3b_t2i.json">JSON</a> · <a href="example_workflows/janus_1_3b_t2i.png">PNG</a></td>
+<td align="center"><img src="example_workflows/janus_1_3b_understanding.png" width="190" alt="Understanding"><br><b>Understanding</b><br><a href="example_workflows/janus_1_3b_understanding.json">JSON</a> · <a href="example_workflows/janus_1_3b_understanding.png">PNG</a></td>
+</tr>
+</table>
 
 ---
 

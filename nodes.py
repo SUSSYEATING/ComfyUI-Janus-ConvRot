@@ -9,19 +9,33 @@ Nodes (`Janus` category):
 from __future__ import annotations
 
 import gc
+import json
 import logging
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from PIL import Image
+from huggingface_hub import snapshot_download
+from safetensors.torch import load_file as safetensors_load_file
 
 import comfy.model_management as mm
 import folder_paths
 from comfy.utils import ProgressBar
 
-from .janus_convrot import JanusConvRotPipeline, load_janus_pipeline
+from .janus_convrot import (
+    JanusConvRotPipeline,
+    _import_janus_models,
+    apply_convrot_state_dict,
+    load_janus_processor,
+)
+from .model_patcher import (
+    JanusModelPatcher,
+    enable_comfy_weight_streaming,
+    hydrate_convrot_to_quantized_tensors,
+)
 
 LOG = logging.getLogger("ComfyUI-Janus-ConvRot")
 
@@ -124,9 +138,10 @@ def _get_or_load_pipeline(
     resolved_base = str(ckpt_path) if ckpt_path.is_dir() else _infer_base_repo(checkpoint, base_repo)
     ckpt_file = None if ckpt_path.is_dir() else ckpt_path
     dtype = torch.bfloat16 if dtype_name == "bfloat16" else torch.float16
-    device = str(mm.get_torch_device())
+    load_device = mm.get_torch_device()
+    offload_device = mm.unet_offload_device()
 
-    cache_key = (str(ckpt_path.resolve()), resolved_base, dtype_name, bool(preunpack_w8), device)
+    cache_key = (str(ckpt_path.resolve()), resolved_base, dtype_name, bool(preunpack_w8), str(load_device))
     if cache_key in _PIPE_CACHE:
         return _PIPE_CACHE[cache_key]
 
@@ -136,18 +151,144 @@ def _get_or_load_pipeline(
         gc.collect()
         mm.soft_empty_cache()
 
-    LOG.info("Loading Janus checkpoint %s (base=%s, dtype=%s)", ckpt_path.name, resolved_base, dtype_name)
-    pipe, q_info = load_janus_pipeline(
-        repo_id_or_dir=resolved_base,
-        checkpoint_path=ckpt_file,
-        device=device,
-        dtype=dtype,
-        local_files_only=False,
-        preunpack_w8=preunpack_w8,
-    )
+    LOG.info("Loading Janus checkpoint %s (base=%s, dtype=%s, DynamicVRAM)", ckpt_path.name, resolved_base, dtype_name)
+    MultiModalityCausalLM, MultiModalityConfig, _ = _import_janus_models()
+    p_dir = Path(resolved_base)
+    if not p_dir.exists():
+        ignore = ["*.safetensors", "*.bin", "*.pt", "*.jpg", "*.png"] if ckpt_file is not None else None
+        p_dir = Path(snapshot_download(str(resolved_base), local_files_only=False, ignore_patterns=ignore))
+
+    cfg_dict = json.loads((p_dir / "config.json").read_text(encoding="utf-8"))
+    if "language_config" in cfg_dict and isinstance(cfg_dict["language_config"], dict):
+        cfg_dict["language_config"]["_attn_implementation"] = "sdpa"
+    config = MultiModalityConfig(**cfg_dict)
+    processor = load_janus_processor(p_dir, local_files_only=False)
+
+    model = MultiModalityCausalLM(config).to(dtype=dtype)
+    if ckpt_file is not None:
+        sd = safetensors_load_file(str(ckpt_file), device="cpu")
+    else:
+        st_files = sorted(p_dir.glob("*.safetensors"))
+        if not st_files:
+            raise FileNotFoundError(f"No safetensors files found in {p_dir}")
+        sd = {}
+        for sf in st_files:
+            sd.update(safetensors_load_file(str(sf), device="cpu"))
+
+    hydrated_fmt = hydrate_convrot_to_quantized_tensors(sd, compute_dtype=dtype, preunpack_w8=preunpack_w8)
+    if hydrated_fmt is not None or not any(k.endswith(".comfy_quant") for k in sd):
+        missing, unexpected = model.load_state_dict(sd, strict=False, assign=True)
+        if missing or unexpected:
+            raise RuntimeError(f"Janus state dict mismatch: missing={missing[:10]}, unexpected={unexpected[:10]}")
+        try:
+            from comfy.quant_ops import QuantizedTensor
+        except Exception:
+            QuantizedTensor = None
+
+        def _cast_offload(t: torch.Tensor):
+            if QuantizedTensor is not None and isinstance(t, QuantizedTensor):
+                return t
+            if t.is_floating_point() and t.dtype != dtype:
+                return t.to(device=offload_device, dtype=dtype)
+            return t.to(device=offload_device) if t.device != offload_device else t
+
+        model._apply(_cast_offload)
+        streamed = enable_comfy_weight_streaming(model)
+        q_info = {"mode": "comfy_dynamic_vram", "format": hydrated_fmt or str(dtype), "streamed_modules": streamed}
+    else:
+        q_info = apply_convrot_state_dict(model, sd, dtype=dtype, preunpack_w8=preunpack_w8)
+        model.to(device=offload_device)
+        streamed = enable_comfy_weight_streaming(model)
+        q_info["mode"] = "comfy_kitchen_module_fallback"
+        q_info["streamed_modules"] = streamed
+    del sd
+
+    model.eval().requires_grad_(False)
+    patcher = JanusModelPatcher.create(model, load_device, offload_device)
+    pipe = JanusConvRotPipeline(model, processor, device=str(load_device), dtype=dtype)
+    pipe.patcher = patcher
     LOG.info("Loaded Janus (%s)", q_info)
     _PIPE_CACHE[cache_key] = pipe
     return pipe
+
+
+def _ensure_janus_loaded(pipe: JanusConvRotPipeline) -> torch.device:
+    patcher = getattr(pipe, "patcher", None)
+    if patcher is not None:
+        mm.load_models_gpu([patcher])
+        pipe.device = patcher.load_device
+    return pipe.device
+
+
+def _kv_decode_llama(
+    pipe: JanusConvRotPipeline,
+    device: torch.device,
+    *,
+    input_ids: Optional[torch.Tensor] = None,
+    inputs_embeds: Optional[torch.Tensor] = None,
+    attention_mask: Optional[torch.Tensor] = None,
+    max_new_tokens: int = 256,
+    do_sample: bool = False,
+    temperature: float = 0.1,
+    top_p: float = 0.95,
+    seed: int = 42,
+) -> str:
+    """Device-safe KV-cached decode loop compatible with ComfyUI ModelPatcherDynamic weight streaming."""
+    eos_id = pipe.tokenizer.eos_token_id
+    gen = torch.Generator(device=device).manual_seed(int(seed) & 0x7FFFFFFFFFFFFFFF)
+    pbar = ProgressBar(int(max_new_tokens))
+
+    out = pipe.model.language_model(
+        input_ids=input_ids,
+        inputs_embeds=inputs_embeds,
+        attention_mask=attention_mask,
+        use_cache=True,
+    )
+    past_kv = out.past_key_values
+    logits = out.logits[:, -1, :]
+    out_ids: List[int] = []
+
+    for step in range(int(max_new_tokens)):
+        mm.throw_exception_if_processing_interrupted()
+        if not do_sample or float(temperature) <= 1e-5:
+            next_tok = logits.argmax(dim=-1, keepdim=True)
+        else:
+            scaled = logits.float() / max(float(temperature), 1e-4)
+            probs = F.softmax(scaled, dim=-1)
+            if 0.0 < float(top_p) < 1.0:
+                sorted_p, sorted_idx = torch.sort(probs, descending=True, dim=-1)
+                cdf = torch.cumsum(sorted_p, dim=-1)
+                drop = cdf > float(top_p)
+                drop[..., 1:] = drop[..., :-1].clone()
+                drop[..., 0] = False
+                sorted_p = sorted_p.masked_fill(drop, 0.0)
+                sorted_p = sorted_p / sorted_p.sum(dim=-1, keepdim=True).clamp(min=1e-12)
+                pick = torch.multinomial(sorted_p, 1, generator=gen)
+                next_tok = sorted_idx.gather(-1, pick)
+            else:
+                next_tok = torch.multinomial(probs, 1, generator=gen)
+
+        tid = int(next_tok.item())
+        if eos_id is not None and tid == int(eos_id):
+            break
+        out_ids.append(tid)
+        pbar.update_absolute(step + 1, int(max_new_tokens))
+
+        if attention_mask is not None:
+            attention_mask = torch.cat(
+                [attention_mask, torch.ones((attention_mask.shape[0], 1), device=device, dtype=attention_mask.dtype)],
+                dim=1,
+            )
+        out = pipe.model.language_model(
+            input_ids=next_tok,
+            attention_mask=attention_mask,
+            past_key_values=past_kv,
+            use_cache=True,
+        )
+        past_kv = out.past_key_values
+        logits = out.logits[:, -1, :]
+
+    return pipe.tokenizer.decode(out_ids, skip_special_tokens=True).strip()
 
 
 class JanusModelLoader:
@@ -212,17 +353,18 @@ class JanusTextToImage:
         batch_size: int = 1,
     ):
         pipe = janus_model
+        device = _ensure_janus_loaded(pipe)
         b = int(batch_size)
         image_tokens = 576
         pbar = ProgressBar(image_tokens)
 
         input_ids = pipe.build_t2i_prompt_tokens(prompt)
-        tokens = input_ids.unsqueeze(0).repeat(b * 2, 1).to(pipe.device)
+        tokens = input_ids.unsqueeze(0).repeat(b * 2, 1).to(device)
         tokens[1::2, 1:-1] = pipe.processor.pad_id
 
-        gen = torch.Generator(device=pipe.device).manual_seed(int(seed) & 0x7FFFFFFFFFFFFFFF)
+        gen = torch.Generator(device=device).manual_seed(int(seed) & 0x7FFFFFFFFFFFFFFF)
         embeds = pipe.model.language_model.get_input_embeddings()(tokens)
-        generated = torch.zeros((b, image_tokens), dtype=torch.long, device=pipe.device)
+        generated = torch.zeros((b, image_tokens), dtype=torch.long, device=device)
 
         outputs = None
         for i in range(image_tokens):
@@ -290,31 +432,27 @@ class JanusImageUnderstanding:
         temperature: float = 0.1,
         top_p: float = 0.95,
     ):
-        torch.manual_seed(int(seed) & 0x7FFFFFFFFFFFFFFF)
+        device = _ensure_janus_loaded(janus_model)
         pil_img = _tensor_to_pil(image)
         conv = [
             {"role": "User", "content": f"<image_placeholder>\n{question}", "images": ["input.png"]},
             {"role": "Assistant", "content": ""},
         ]
         prep = janus_model.processor(conversations=conv, images=[pil_img], force_batchify=True).to(
-            janus_model.device, dtype=janus_model.dtype
+            device, dtype=janus_model.dtype
         )
         inputs_embeds = janus_model.model.prepare_inputs_embeds(**prep)
-        gen_kwargs = dict(
+        ans = _kv_decode_llama(
+            janus_model,
+            device,
             inputs_embeds=inputs_embeds,
             attention_mask=prep.attention_mask,
-            pad_token_id=janus_model.tokenizer.eos_token_id,
-            bos_token_id=janus_model.tokenizer.bos_token_id,
-            eos_token_id=janus_model.tokenizer.eos_token_id,
             max_new_tokens=int(max_new_tokens),
             do_sample=bool(do_sample),
-            use_cache=True,
+            temperature=float(temperature),
+            top_p=float(top_p),
+            seed=int(seed),
         )
-        if do_sample:
-            gen_kwargs["temperature"] = max(float(temperature), 1e-4)
-            gen_kwargs["top_p"] = float(top_p)
-        out = janus_model.model.language_model.generate(**gen_kwargs)
-        ans = janus_model.tokenizer.decode(out[0].cpu().tolist(), skip_special_tokens=True).strip()
         return (ans,)
 
 
@@ -351,7 +489,7 @@ class JanusTextGeneration:
         temperature: float = 0.7,
         top_p: float = 0.95,
     ):
-        torch.manual_seed(int(seed) & 0x7FFFFFFFFFFFFFFF)
+        device = _ensure_janus_loaded(janus_model)
         conv = [
             {"role": "User", "content": prompt},
             {"role": "Assistant", "content": ""},
@@ -361,24 +499,19 @@ class JanusTextGeneration:
             sft_format=janus_model.processor.sft_format,
             system_prompt=janus_model.processor.system_prompt,
         )
-        ids = torch.tensor([janus_model.tokenizer.encode(sft)], device=janus_model.device, dtype=torch.long)
+        ids = torch.tensor([janus_model.tokenizer.encode(sft)], device=device, dtype=torch.long)
         attn_mask = torch.ones_like(ids)
-        gen_kwargs = dict(
+        ans = _kv_decode_llama(
+            janus_model,
+            device,
             input_ids=ids,
             attention_mask=attn_mask,
-            pad_token_id=janus_model.tokenizer.eos_token_id,
-            bos_token_id=janus_model.tokenizer.bos_token_id,
-            eos_token_id=janus_model.tokenizer.eos_token_id,
             max_new_tokens=int(max_new_tokens),
             do_sample=bool(do_sample),
-            use_cache=True,
+            temperature=float(temperature),
+            top_p=float(top_p),
+            seed=int(seed),
         )
-        if do_sample:
-            gen_kwargs["temperature"] = max(float(temperature), 1e-4)
-            gen_kwargs["top_p"] = float(top_p)
-        out = janus_model.model.language_model.generate(**gen_kwargs)
-        gen_ids = out[0, ids.shape[1] :].cpu().tolist()
-        ans = janus_model.tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
         return (ans,)
 
 

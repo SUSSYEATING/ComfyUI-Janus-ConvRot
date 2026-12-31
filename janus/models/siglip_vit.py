@@ -203,7 +203,8 @@ class LayerScale(nn.Module):
         self.gamma = nn.Parameter(init_values * torch.ones(dim))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return x.mul_(self.gamma) if self.inplace else x * self.gamma
+        g = self.gamma.to(device=x.device, dtype=x.dtype)
+        return x.mul_(g) if self.inplace else x * g
 
 
 class Block(nn.Module):
@@ -477,19 +478,19 @@ class VisionTransformer(nn.Module):
         if self.dynamic_img_size:
             B, H, W, C = x.shape
             pos_embed = resample_abs_pos_embed(
-                self.pos_embed,
+                self.pos_embed.to(device=x.device, dtype=x.dtype),
                 (H, W),
                 num_prefix_tokens=0 if self.no_embed_class else self.num_prefix_tokens,
             )
             x = x.view(B, -1, C)
         else:
-            pos_embed = self.pos_embed
+            pos_embed = self.pos_embed.to(device=x.device, dtype=x.dtype)
 
         to_cat = []
         if self.cls_token is not None:
-            to_cat.append(self.cls_token.expand(x.shape[0], -1, -1))
+            to_cat.append(self.cls_token.to(device=x.device, dtype=x.dtype).expand(x.shape[0], -1, -1))
         if self.reg_token is not None:
-            to_cat.append(self.reg_token.expand(x.shape[0], -1, -1))
+            to_cat.append(self.reg_token.to(device=x.device, dtype=x.dtype).expand(x.shape[0], -1, -1))
 
         if self.no_embed_class:
             # deit-3, updated JAX (big vision)

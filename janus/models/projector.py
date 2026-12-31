@@ -21,7 +21,29 @@ from typing import Tuple, Union
 
 import torch
 import torch.nn as nn
-from attrdict import AttrDict
+
+
+class AttrDict(dict):
+    """Lightweight Python 3.10+ drop-in replacement for legacy attrdict.AttrDict."""
+
+    def __getattr__(self, key):
+        try:
+            val = self[key]
+        except KeyError as exc:
+            raise AttributeError(key) from exc
+        if isinstance(val, dict) and not isinstance(val, AttrDict):
+            val = AttrDict(val)
+            self[key] = val
+        return val
+
+    def __setattr__(self, key, value):
+        self[key] = value
+
+    def __delattr__(self, key):
+        try:
+            del self[key]
+        except KeyError as exc:
+            raise AttributeError(key) from exc
 
 
 class MlpProjector(nn.Module):

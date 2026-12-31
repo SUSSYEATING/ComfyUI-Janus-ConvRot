@@ -1,0 +1,465 @@
+{
+  "id": "c874e7cd-ed33-5925-a365-49092b655e33",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "caf20490-72af-549c-b55c-e73a26974a6c",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        500,
+        290
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "label": "Prompt",
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0,
+          "label": "Image"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": [],
+        "control_after_generate": "randomize"
+      },
+      "title": "Janus-1.3B T2I",
+      "widgets_values": [
+        "A cute red fox sitting in fresh white snow under soft winter sunlight, sharp wildlife photography.",
+        42
+      ],
+      "widgets_values_named": {
+        "prompt": "A cute red fox sitting in fresh white snow under soft winter sunlight, sharp wildlife photography.",
+        "seed": 42
+      }
+    },
+    {
+      "id": 2,
+      "type": "SaveImage",
+      "pos": [
+        570,
+        0
+      ],
+      "size": [
+        390,
+        390
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "title": "Save Image",
+      "widgets_values": [
+        "Janus_1_3B_T2I"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Janus_1_3B_T2I"
+      }
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        375
+      ],
+      "size": [
+        500,
+        175
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "title": "Janus-1.3B T2I",
+      "widgets_values": [
+        "### DeepSeek Janus-1.3B (INT8 ConvRot) — Text to Image\n- **Model:** `janus-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/` (`SUSSYEATING/Janus-1.3B-ConvRot`).\n- **Defaults:** Native fixed `384x384`, `cfg_weight=5.0`, `temperature=1.0`.\n- **Custom Node:** `ComfyUI-Janus-ConvRot` (ComfyUI Manager)."
+      ],
+      "widgets_values_named": {
+        "text": "### DeepSeek Janus-1.3B (INT8 ConvRot) — Text to Image\n- **Model:** `janus-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/` (`SUSSYEATING/Janus-1.3B-ConvRot`).\n- **Defaults:** Native fixed `384x384`, `cfg_weight=5.0`, `temperature=1.0`.\n- **Custom Node:** `ComfyUI-Janus-ConvRot` (ComfyUI Manager)."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        80,
+        60
+      ]
+    },
+    "workflowRendererVersion": "LG",
+    "ue_links": []
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "caf20490-72af-549c-b55c-e73a26974a6c",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 2,
+          "lastLinkId": 4,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Janus-1.3B T2I",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            104
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1030,
+            0,
+            180,
+            100
+          ]
+        },
+        "inputs": [
+          {
+            "id": "c3646015-1e3d-58e2-aef5-cc2f0deb04e5",
+            "name": "prompt",
+            "type": "STRING",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Prompt",
+            "localized_name": "Prompt"
+          },
+          {
+            "id": "4647e0cf-b81f-5214-8ea6-18f2a5114ea8",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "b8b3295f-1d4a-5ea5-bcfd-fbced32e417b",
+            "name": "image",
+            "type": "IMAGE",
+            "linkIds": [
+              4
+            ],
+            "pos": [
+              1050,
+              30
+            ],
+            "label": "Image"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "JanusModelLoader",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              380,
+              150
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "checkpoint",
+                "name": "checkpoint",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "checkpoint"
+                }
+              },
+              {
+                "localized_name": "base_config",
+                "name": "base_config",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "base_config"
+                }
+              },
+              {
+                "localized_name": "dtype",
+                "name": "dtype",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "dtype"
+                }
+              },
+              {
+                "localized_name": "preunpack_w8",
+                "name": "preunpack_w8",
+                "type": "BOOLEAN",
+                "link": null,
+                "shape": 7,
+                "widget": {
+                  "name": "preunpack_w8"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "janus_model",
+                "name": "janus_model",
+                "type": "JANUS_PIPE",
+                "links": [
+                  1
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusModelLoader",
+              "models": [
+                {
+                  "name": "janus-1.3b-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/Janus-1.3B-ConvRot/resolve/main/janus-1.3b-int8-convrot.safetensors",
+                  "directory": "janus",
+                  "hash": "5d24f6afc037d040e1c92a1243434c93530c7a544b7ed94ba4344df9481206e7",
+                  "hash_type": "SHA256"
+                }
+              ]
+            },
+            "title": "Janus Model Loader",
+            "widgets_values": [
+              "janus-1.3b-int8-convrot.safetensors",
+              "auto",
+              "bfloat16",
+              false
+            ]
+          },
+          {
+            "id": 2,
+            "type": "JanusTextToImage",
+            "pos": [
+              450,
+              0
+            ],
+            "size": [
+              400,
+              260
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "janus_model",
+                "name": "janus_model",
+                "type": "JANUS_PIPE",
+                "link": 1
+              },
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "link": 2,
+                "widget": {
+                  "name": "prompt"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 3,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "cfg_weight",
+                "name": "cfg_weight",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "cfg_weight"
+                }
+              },
+              {
+                "localized_name": "temperature",
+                "name": "temperature",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "temperature"
+                }
+              },
+              {
+                "localized_name": "batch_size",
+                "name": "batch_size",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "batch_size"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "links": [
+                  4
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusTextToImage"
+            },
+            "title": "Janus Text to Image",
+            "widgets_values": [
+              "A cute red fox sitting in fresh white snow under soft winter sunlight, sharp wildlife photography.",
+              42,
+              "randomize",
+              5.0,
+              1.0,
+              1
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 0,
+            "type": "JANUS_PIPE"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 3,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 2,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 4,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          }
+        ]
+      }
+    ]
+  }
+}
