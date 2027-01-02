@@ -1,4 +1,4 @@
-"""ComfyUI-native DynamicVRAM (CoreModelPatcher / ModelPatcherDynamic) wrapper and QuantizedTensor hydrator for Janus."""
+"""ComfyUI-native DynamicVRAM (CoreModelPatcher / ModelPatcherDynamic) wrapper and QuantizedTensor hydrator for JanusFlow."""
 from __future__ import annotations
 
 import functools
@@ -25,8 +25,23 @@ def _load_model_patcher_base(load_device=None):
     return base
 
 
-class JanusModelPatcher:
-    """Factory creating real ComfyUI CoreModelPatcher / ModelPatcherDynamic instances for Janus."""
+class _ComfyStageHolder(nn.Module):
+    """Thin nn.Module wrapper exposing a writable `.device` attribute for ComfyUI ModelPatcher.
+
+    Transformers `PreTrainedModel` and Diffusers `ModelMixin` define `.device` as a read-only
+    `@property`, which raises `AttributeError` when ComfyUI `ModelPatcher` assigns
+    `self.model.device = device_to`. Wrapping the stage inside `_ComfyStageHolder` preserves full
+    parameter/buffer/QuantizedTensor traversal while letting ComfyUI manage `.device` cleanly.
+    """
+
+    def __init__(self, module: nn.Module, device):
+        super().__init__()
+        self.module = module
+        self.device = device
+
+
+class JanusFlowModelPatcher:
+    """Factory creating real ComfyUI CoreModelPatcher / ModelPatcherDynamic instances for JanusFlow stages."""
 
     _cls_by_base: Dict[type, type] = {}
 
@@ -35,7 +50,7 @@ class JanusModelPatcher:
         BasePatcher = _load_model_patcher_base(load_device)
         if BasePatcher not in cls._cls_by_base:
 
-            class _JanusPatcher(BasePatcher):
+            class _JanusFlowPatcher(BasePatcher):
                 def __new__(cls, model=None, load_device=None, offload_device=None, size=0, weight_inplace_update=False, fast_disk=False, **_extra):
                     parent = cls.__mro__[1]
                     if "__new__" in parent.__dict__:
@@ -63,18 +78,22 @@ class JanusModelPatcher:
                         kw["force_deepcopy"] = force_deepcopy
                     return super().clone(**kw)
 
-            cls._cls_by_base[BasePatcher] = _JanusPatcher
+            cls._cls_by_base[BasePatcher] = _JanusFlowPatcher
         return cls._cls_by_base[BasePatcher]
 
     @classmethod
     def create(cls, model: nn.Module, load_device, offload_device):
-        return cls.cls(load_device)(model, load_device, offload_device, 0, False)
+        holder = _ComfyStageHolder(model, offload_device)
+        return cls.cls(load_device)(holder, load_device, offload_device, 0, False)
+
+
+JanusModelPatcher = JanusFlowModelPatcher
 
 
 def _wrap_custom_norm_for_comfy_cast(mod: nn.Module) -> bool:
     if not hasattr(mod, "weight") or not isinstance(mod.weight, nn.Parameter):
         return False
-    if getattr(mod, "_janus_comfy_norm_wrapped", False):
+    if getattr(mod, "_janusflow_comfy_norm_wrapped", False):
         return True
     import comfy.ops as ops
 
@@ -82,11 +101,14 @@ def _wrap_custom_norm_for_comfy_cast(mod: nn.Module) -> bool:
     mod.weight_function = []
     mod.bias_function = []
     mod.comfy_cast_weights = False
+    mod._combined_linear = None
+    mod.comfy_force_forward = False
     if not hasattr(mod, "bias"):
         mod.bias = None
 
     @functools.wraps(orig_fwd)
-    def _cast_fwd(x: torch.Tensor, *args, **kwargs):
+    def _cast_fwd(*args, **kwargs):
+        x = args[0] if args else kwargs.get("hidden_states", next(iter(kwargs.values())))
         need_cast = (
             getattr(mod, "comfy_cast_weights", False)
             or len(getattr(mod, "weight_function", ())) > 0
@@ -102,7 +124,7 @@ def _wrap_custom_norm_for_comfy_cast(mod: nn.Module) -> bool:
                         mod._parameters["weight"] = w
                         if b is not None and "bias" in mod._parameters:
                             mod._parameters["bias"] = b
-                        return orig_fwd(x, *args, **kwargs)
+                        return orig_fwd(*args, **kwargs)
                     finally:
                         mod._parameters["weight"] = orig_w
                         if "bias" in mod._parameters:
@@ -113,15 +135,15 @@ def _wrap_custom_norm_for_comfy_cast(mod: nn.Module) -> bool:
                     mod._parameters["weight"] = w
                     if b is not None and "bias" in mod._parameters:
                         mod._parameters["bias"] = b
-                    return orig_fwd(x, *args, **kwargs)
+                    return orig_fwd(*args, **kwargs)
                 finally:
                     mod._parameters["weight"] = orig_w
                     if "bias" in mod._parameters:
                         mod._parameters["bias"] = orig_b
-        return orig_fwd(x, *args, **kwargs)
+        return orig_fwd(*args, **kwargs)
 
     mod.forward = _cast_fwd
-    mod._janus_comfy_norm_wrapped = True
+    mod._janusflow_comfy_norm_wrapped = True
     return True
 
 
@@ -183,7 +205,8 @@ def hydrate_convrot_to_quantized_tensors(
         layers_conf[prefix] = json.loads(bytes(state_dict[k].tolist()).decode("utf-8"))
 
     needed_fmts = {conf.get("format", "int8_tensorwise") for conf in layers_conf.values()}
-    if not needed_fmts.issubset(set(QUANT_ALGOS.keys())):
+    supported_fmts = {"int8_tensorwise", "asym_w4a8_int8", "w6a8_int8"} & set(QUANT_ALGOS.keys())
+    if not needed_fmts.issubset(supported_fmts):
         return None
 
     for k in q_keys:
@@ -201,7 +224,7 @@ def hydrate_convrot_to_quantized_tensors(
         params_conf = conf.get("params", {}) if isinstance(conf.get("params"), dict) else {}
 
         if fmt == "int8_tensorwise":
-            scale = state_dict.pop(f"{prefix}.weight_scale")
+            scale = state_dict.pop(f"{prefix}.weight_scale").to(torch.float32).reshape(-1).contiguous()
             scales: Dict[str, Any] = {"scale": scale}
             if conf.get("convrot", params_conf.get("convrot", False)):
                 scales["convrot"] = True
@@ -210,14 +233,19 @@ def hydrate_convrot_to_quantized_tensors(
                 )
             orig_shape = tuple(weight.shape)
         elif fmt in ("asym_w4a8_int8", "w6a8_int8"):
-            s_rel = state_dict.pop(f"{prefix}.weight_scale_rel", None)
+            s_rel = state_dict.pop(f"{prefix}.weight_s_rel", None)
             if s_rel is None:
-                s_rel = state_dict.pop(f"{prefix}.weight_s_rel")
+                s_rel = state_dict.pop(f"{prefix}.weight_scale_rel", None)
+            if s_rel is None:
+                raise KeyError(f"Missing s_rel tensor for {prefix}")
             if s_rel.dtype == torch.uint8:
                 s_rel = s_rel.view(torch.float8_e4m3fn)
-            s_channel = state_dict.pop(f"{prefix}.weight_scale", None)
+            s_channel = state_dict.pop(f"{prefix}.weight_s_channel", None)
             if s_channel is None:
-                s_channel = state_dict.pop(f"{prefix}.weight_s_channel")
+                s_channel = state_dict.pop(f"{prefix}.weight_scale", None)
+            if s_channel is None:
+                raise KeyError(f"Missing s_channel tensor for {prefix}")
+            s_channel = s_channel.to(torch.float32).reshape(-1).contiguous()
             codebook = state_dict.pop(f"{prefix}.weight_codebook", None)
             group_size = int(conf.get("group_size", params_conf.get("group_size", 16)))
             convrot_groupsize = int(conf.get("convrot_groupsize", params_conf.get("convrot_groupsize", 256)))

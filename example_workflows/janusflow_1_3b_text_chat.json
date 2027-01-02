@@ -1,0 +1,475 @@
+{
+  "id": "eb11e903-d06c-529c-b61e-950402bb6e21",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "24578709-9b32-53af-b763-d03f1266f803",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        480,
+        280
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "label": "Prompt",
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Answer",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            1
+          ],
+          "slot_index": 0,
+          "label": "Answer"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": [],
+        "control_after_generate": "randomize"
+      },
+      "title": "JanusFlow-1.3B Text Chat",
+      "widgets_values": [
+        "Explain in two sentences why tides on Earth occur twice a day.",
+        42
+      ],
+      "widgets_values_named": {
+        "prompt": "Explain in two sentences why tides on Earth occur twice a day.",
+        "seed": 42
+      }
+    },
+    {
+      "id": 2,
+      "type": "PreviewAny",
+      "pos": [
+        540,
+        0
+      ],
+      "size": [
+        440,
+        280
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "title": "Answer",
+      "widgets_values": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        325
+      ],
+      "size": [
+        480,
+        155
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "title": "JanusFlow-1.3B Text Chat",
+      "widgets_values": [
+        "### DeepSeek JanusFlow-1.3B — EN/ZH Text Chat\n- **Model:** `janusflow-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/` (or `models/janusflow/`).\n- **Custom Node:** `ComfyUI-Janus-ConvRot` (DynamicVRAM stage offloading)."
+      ],
+      "widgets_values_named": {
+        "text": "### DeepSeek JanusFlow-1.3B — EN/ZH Text Chat\n- **Model:** `janusflow-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/` (or `models/janusflow/`).\n- **Custom Node:** `ComfyUI-Janus-ConvRot` (DynamicVRAM stage offloading)."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        80,
+        60
+      ]
+    },
+    "workflowRendererVersion": "LG",
+    "ue_links": []
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "24578709-9b32-53af-b763-d03f1266f803",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 2,
+          "lastLinkId": 4,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "JanusFlow-1.3B Text Chat",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            104
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1080,
+            0,
+            180,
+            100
+          ]
+        },
+        "inputs": [
+          {
+            "id": "d5e1e74e-df68-5b92-87f2-430a24881b20",
+            "name": "prompt",
+            "type": "STRING",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Prompt",
+            "localized_name": "Prompt"
+          },
+          {
+            "id": "af08c357-f34b-509a-bd8c-ee9804e3dbdf",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "fa404e6f-612a-5d32-9bb7-7c2c1686a9e2",
+            "name": "text",
+            "type": "STRING",
+            "linkIds": [
+              4
+            ],
+            "pos": [
+              1100,
+              30
+            ],
+            "label": "Answer"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "JanusFlowModelLoader",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              175
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "checkpoint",
+                "name": "checkpoint",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "checkpoint"
+                }
+              },
+              {
+                "localized_name": "base_repo",
+                "name": "base_repo",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "base_repo"
+                }
+              },
+              {
+                "localized_name": "vae_repo",
+                "name": "vae_repo",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "vae_repo"
+                }
+              },
+              {
+                "localized_name": "dtype",
+                "name": "dtype",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "dtype"
+                }
+              },
+              {
+                "localized_name": "preunpack_w8",
+                "name": "preunpack_w8",
+                "type": "BOOLEAN",
+                "link": null,
+                "shape": 7,
+                "widget": {
+                  "name": "preunpack_w8"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "janusflow_model",
+                "name": "janusflow_model",
+                "type": "JANUSFLOW_MODEL",
+                "links": [
+                  1
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusFlowModelLoader",
+              "models": [
+                {
+                  "name": "janusflow-1.3b-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/JanusFlow-1.3B-ConvRot/resolve/main/janusflow-1.3b-int8-convrot.safetensors",
+                  "directory": "janus",
+                  "hash": "2d84d5040f962314e56277232bd16c2a5bc4980467a309d75ab4170be9467fad",
+                  "hash_type": "SHA256"
+                }
+              ]
+            },
+            "title": "JanusFlow Model Loader (INT8 ConvRot)",
+            "widgets_values": [
+              "janusflow-1.3b-int8-convrot.safetensors",
+              "deepseek-ai/JanusFlow-1.3B",
+              "stabilityai/sdxl-vae",
+              "bfloat16",
+              false
+            ]
+          },
+          {
+            "id": 2,
+            "type": "JanusFlowTextGeneration",
+            "pos": [
+              480,
+              0
+            ],
+            "size": [
+              420,
+              270
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "janusflow_model",
+                "name": "janusflow_model",
+                "type": "JANUSFLOW_MODEL",
+                "link": 1
+              },
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "link": 2,
+                "widget": {
+                  "name": "prompt"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 3,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "max_new_tokens",
+                "name": "max_new_tokens",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "max_new_tokens"
+                }
+              },
+              {
+                "localized_name": "do_sample",
+                "name": "do_sample",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "do_sample"
+                }
+              },
+              {
+                "localized_name": "temperature",
+                "name": "temperature",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "temperature"
+                }
+              },
+              {
+                "localized_name": "top_p",
+                "name": "top_p",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "top_p"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "text",
+                "name": "text",
+                "type": "STRING",
+                "links": [
+                  4
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusFlowTextGeneration"
+            },
+            "title": "JanusFlow Text Chat",
+            "widgets_values": [
+              "Explain in two sentences why tides on Earth occur twice a day.",
+              42,
+              "randomize",
+              256,
+              false,
+              0.7,
+              0.95
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 0,
+            "type": "JANUSFLOW_MODEL"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 3,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 2,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 4,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "STRING"
+          }
+        ]
+      }
+    ]
+  }
+}

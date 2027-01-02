@@ -1,4 +1,21 @@
-"""ComfyUI-Janus-ConvRot: Native ComfyUI custom nodes for DeepSeek Janus (BF16 & ConvRot INT8/INT6/INT4)."""
-from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
+"""ComfyUI-Janus-ConvRot: Native ComfyUI custom nodes for DeepSeek Janus-1.3B, Janus-Pro, and JanusFlow-1.3B (BF16 & ConvRot INT8/INT6/INT4)."""
+from .nodes import (
+    NODE_CLASS_MAPPINGS as _JANUS_CLASS_MAPPINGS,
+    NODE_DISPLAY_NAME_MAPPINGS as _JANUS_DISPLAY_MAPPINGS,
+)
+from .janusflow_nodes import (
+    NODE_CLASS_MAPPINGS as _JANUSFLOW_CLASS_MAPPINGS,
+    NODE_DISPLAY_NAME_MAPPINGS as _JANUSFLOW_DISPLAY_MAPPINGS,
+)
+
+NODE_CLASS_MAPPINGS = {
+    **_JANUS_CLASS_MAPPINGS,
+    **_JANUSFLOW_CLASS_MAPPINGS,
+}
+
+NODE_DISPLAY_NAME_MAPPINGS = {
+    **_JANUS_DISPLAY_MAPPINGS,
+    **_JANUSFLOW_DISPLAY_MAPPINGS,
+}
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

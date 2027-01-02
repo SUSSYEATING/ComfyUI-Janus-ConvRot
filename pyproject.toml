@@ -1,11 +1,12 @@
 [project]
 name = "comfyui-janus-convrot"
-description = "ComfyUI custom nodes for DeepSeek Janus-1.3B and Janus-Pro with native ConvRot (INT8 / INT6 / INT4) & BF16 support, transformers 5.x compatibility, T2I, VQA Understanding, and EN/ZH chat."
-version = "1.0.3"
+description = "ComfyUI custom nodes for DeepSeek Janus-1.3B, Janus-Pro, and JanusFlow-1.3B with native ConvRot (INT8 / INT6 / INT4) & BF16 DynamicVRAM offloading for T2I, VQA Understanding, and EN/ZH chat."
+version = "1.1.0"
 license = { file = "LICENSE" }
 dependencies = [
     "comfy-kitchen>=0.2.41",
     "transformers>=4.45.0",
+    "diffusers>=0.30.0",
     "timm>=0.9.16",
     "safetensors>=0.4.3",
     "huggingface_hub",

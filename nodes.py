@@ -73,6 +73,18 @@ def _get_janus_roots() -> List[Path]:
     return roots
 
 
+def _chat_roles(processor) -> Tuple[str, str]:
+    """Return the exact (user_role, assistant_role) expected by the model's SFT template
+    ('User'/'Assistant' for Janus-1.3B; '<|User|>'/'<|Assistant|>' for Janus-Pro)."""
+    try:
+        roles = processor.new_chat_template().roles
+        if roles and len(roles) >= 2:
+            return str(roles[0]), str(roles[1])
+    except Exception:
+        pass
+    return "User", "Assistant"
+
+
 def _discover_janus_checkpoints() -> Dict[str, Path]:
     found: Dict[str, Path] = {}
     for root in _get_janus_roots():
@@ -177,22 +189,21 @@ def _get_or_load_pipeline(
 
     hydrated_fmt = hydrate_convrot_to_quantized_tensors(sd, compute_dtype=dtype, preunpack_w8=preunpack_w8)
     if hydrated_fmt is not None or not any(k.endswith(".comfy_quant") for k in sd):
-        missing, unexpected = model.load_state_dict(sd, strict=False, assign=True)
-        if missing or unexpected:
-            raise RuntimeError(f"Janus state dict mismatch: missing={missing[:10]}, unexpected={unexpected[:10]}")
         try:
             from comfy.quant_ops import QuantizedTensor
         except Exception:
             QuantizedTensor = None
 
-        def _cast_offload(t: torch.Tensor):
-            if QuantizedTensor is not None and isinstance(t, QuantizedTensor):
-                return t
-            if t.is_floating_point() and t.dtype != dtype:
-                return t.to(device=offload_device, dtype=dtype)
-            return t.to(device=offload_device) if t.device != offload_device else t
+        # Pre-cast only non-QuantizedTensor floating weights in sd so persistent=False FP32 RoPE inv_freq stays FP32
+        for k_sd, v_sd in list(sd.items()):
+            if (QuantizedTensor is None or not isinstance(v_sd, QuantizedTensor)) and v_sd.is_floating_point() and v_sd.dtype != dtype:
+                sd[k_sd] = v_sd.to(dtype=dtype)
 
-        model._apply(_cast_offload)
+        missing, unexpected = model.load_state_dict(sd, strict=False, assign=True)
+        if missing or unexpected:
+            raise RuntimeError(f"Janus state dict mismatch: missing={missing[:10]}, unexpected={unexpected[:10]}")
+
+        model._apply(lambda t: t.to(device=offload_device) if t.device != offload_device else t)
         streamed = enable_comfy_weight_streaming(model)
         q_info = {"mode": "comfy_dynamic_vram", "format": hydrated_fmt or str(dtype), "streamed_modules": streamed}
     else:
@@ -330,7 +341,7 @@ class JanusTextToImage:
             "required": {
                 "janus_model": ("JANUS_PIPE",),
                 "prompt": ("STRING", {"multiline": True, "default": "A cute red fox sitting in fresh white snow, sharp focus, wildlife photography."}),
-                "seed": ("INT", {"default": 42, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
+                "seed": ("INT", {"default": 42, "min": 0, "max": 0xFFFFFFFFFFFFFFFF, "control_after_generate": True}),
                 "cfg_weight": ("FLOAT", {"default": 5.0, "min": 1.0, "max": 15.0, "step": 0.1}),
                 "temperature": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05}),
                 "batch_size": ("INT", {"default": 1, "min": 1, "max": 8}),
@@ -407,7 +418,7 @@ class JanusImageUnderstanding:
                 "janus_model": ("JANUS_PIPE",),
                 "image": ("IMAGE",),
                 "question": ("STRING", {"multiline": True, "default": "Describe this image in detail."}),
-                "seed": ("INT", {"default": 42, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
+                "seed": ("INT", {"default": 42, "min": 0, "max": 0xFFFFFFFFFFFFFFFF, "control_after_generate": True}),
                 "max_new_tokens": ("INT", {"default": 256, "min": 16, "max": 2048}),
                 "do_sample": ("BOOLEAN", {"default": False}),
                 "temperature": ("FLOAT", {"default": 0.1, "min": 0.0, "max": 2.0, "step": 0.05}),
@@ -434,9 +445,10 @@ class JanusImageUnderstanding:
     ):
         device = _ensure_janus_loaded(janus_model)
         pil_img = _tensor_to_pil(image)
+        u_role, a_role = _chat_roles(janus_model.processor)
         conv = [
-            {"role": "User", "content": f"<image_placeholder>\n{question}", "images": ["input.png"]},
-            {"role": "Assistant", "content": ""},
+            {"role": u_role, "content": f"<image_placeholder>\n{question}", "images": ["input.png"]},
+            {"role": a_role, "content": ""},
         ]
         prep = janus_model.processor(conversations=conv, images=[pil_img], force_batchify=True).to(
             device, dtype=janus_model.dtype
@@ -465,7 +477,7 @@ class JanusTextGeneration:
             "required": {
                 "janus_model": ("JANUS_PIPE",),
                 "prompt": ("STRING", {"multiline": True, "default": "Explain in two sentences why tides on Earth occur twice a day."}),
-                "seed": ("INT", {"default": 42, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
+                "seed": ("INT", {"default": 42, "min": 0, "max": 0xFFFFFFFFFFFFFFFF, "control_after_generate": True}),
                 "max_new_tokens": ("INT", {"default": 256, "min": 16, "max": 2048}),
                 "do_sample": ("BOOLEAN", {"default": False}),
                 "temperature": ("FLOAT", {"default": 0.7, "min": 0.0, "max": 2.0, "step": 0.05}),
@@ -490,9 +502,10 @@ class JanusTextGeneration:
         top_p: float = 0.95,
     ):
         device = _ensure_janus_loaded(janus_model)
+        u_role, a_role = _chat_roles(janus_model.processor)
         conv = [
-            {"role": "User", "content": prompt},
-            {"role": "Assistant", "content": ""},
+            {"role": u_role, "content": prompt},
+            {"role": a_role, "content": ""},
         ]
         sft = janus_model.processor.apply_sft_template_for_multi_turn_prompts(
             conversations=conv,

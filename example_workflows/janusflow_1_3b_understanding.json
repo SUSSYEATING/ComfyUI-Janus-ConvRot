@@ -1,0 +1,582 @@
+{
+  "id": "307c0a9f-4499-5a46-8696-7c0007a4a70b",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        300,
+        290
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "localized_name": "upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "title": "Input Image",
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "c7b3fb04-d2a7-5d4e-9acf-46649aad3bac",
+      "pos": [
+        360,
+        0
+      ],
+      "size": [
+        480,
+        290
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1,
+          "label": "Image"
+        },
+        {
+          "name": "question",
+          "type": "STRING",
+          "link": null,
+          "label": "Question",
+          "widget": {
+            "name": "question"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Answer",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            2
+          ],
+          "slot_index": 0,
+          "label": "Answer"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": [],
+        "control_after_generate": "randomize"
+      },
+      "title": "JanusFlow-1.3B Understanding (VQA)",
+      "widgets_values": [
+        "Describe this image in detail.",
+        42
+      ],
+      "widgets_values_named": {
+        "question": "Describe this image in detail.",
+        "seed": 42
+      }
+    },
+    {
+      "id": 3,
+      "type": "PreviewAny",
+      "pos": [
+        900,
+        0
+      ],
+      "size": [
+        420,
+        290
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "title": "Answer",
+      "widgets_values": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": 4,
+      "type": "MarkdownNote",
+      "pos": [
+        360,
+        335
+      ],
+      "size": [
+        480,
+        155
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "title": "JanusFlow-1.3B Understanding (VQA)",
+      "widgets_values": [
+        "### DeepSeek JanusFlow-1.3B — Image Understanding (VQA)\n- **Model:** `janusflow-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/`.\n- **Custom Node:** `ComfyUI-Janus-ConvRot` (DynamicVRAM stage offloading)."
+      ],
+      "widgets_values_named": {
+        "text": "### DeepSeek JanusFlow-1.3B — Image Understanding (VQA)\n- **Model:** `janusflow-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/`.\n- **Custom Node:** `ComfyUI-Janus-ConvRot` (DynamicVRAM stage offloading)."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        80,
+        60
+      ]
+    },
+    "workflowRendererVersion": "LG",
+    "ue_links": []
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "c7b3fb04-d2a7-5d4e-9acf-46649aad3bac",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 2,
+          "lastLinkId": 5,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "JanusFlow-1.3B Understanding (VQA)",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            132
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1080,
+            0,
+            180,
+            100
+          ]
+        },
+        "inputs": [
+          {
+            "id": "c5af54fa-e245-5390-91c7-588e4dcb8c4f",
+            "name": "image",
+            "type": "IMAGE",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Image",
+            "localized_name": "Image"
+          },
+          {
+            "id": "3c500b39-9b0a-5f52-8be0-4112a767c90a",
+            "name": "question",
+            "type": "STRING",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Question",
+            "localized_name": "Question"
+          },
+          {
+            "id": "5e989974-8870-5119-8482-201d14c1ad28",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              4
+            ],
+            "pos": [
+              -180,
+              86
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "694f389c-7bf7-5cbf-aac5-abeb9912be0e",
+            "name": "text",
+            "type": "STRING",
+            "linkIds": [
+              5
+            ],
+            "pos": [
+              1100,
+              30
+            ],
+            "label": "Answer"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "JanusFlowModelLoader",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              175
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "checkpoint",
+                "name": "checkpoint",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "checkpoint"
+                }
+              },
+              {
+                "localized_name": "base_repo",
+                "name": "base_repo",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "base_repo"
+                }
+              },
+              {
+                "localized_name": "vae_repo",
+                "name": "vae_repo",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "vae_repo"
+                }
+              },
+              {
+                "localized_name": "dtype",
+                "name": "dtype",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "dtype"
+                }
+              },
+              {
+                "localized_name": "preunpack_w8",
+                "name": "preunpack_w8",
+                "type": "BOOLEAN",
+                "link": null,
+                "shape": 7,
+                "widget": {
+                  "name": "preunpack_w8"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "janusflow_model",
+                "name": "janusflow_model",
+                "type": "JANUSFLOW_MODEL",
+                "links": [
+                  1
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusFlowModelLoader",
+              "models": [
+                {
+                  "name": "janusflow-1.3b-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/JanusFlow-1.3B-ConvRot/resolve/main/janusflow-1.3b-int8-convrot.safetensors",
+                  "directory": "janus",
+                  "hash": "2d84d5040f962314e56277232bd16c2a5bc4980467a309d75ab4170be9467fad",
+                  "hash_type": "SHA256"
+                }
+              ]
+            },
+            "title": "JanusFlow Model Loader (INT8 ConvRot)",
+            "widgets_values": [
+              "janusflow-1.3b-int8-convrot.safetensors",
+              "deepseek-ai/JanusFlow-1.3B",
+              "stabilityai/sdxl-vae",
+              "bfloat16",
+              false
+            ]
+          },
+          {
+            "id": 2,
+            "type": "JanusFlowImageUnderstanding",
+            "pos": [
+              480,
+              0
+            ],
+            "size": [
+              420,
+              290
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "janusflow_model",
+                "name": "janusflow_model",
+                "type": "JANUSFLOW_MODEL",
+                "link": 1
+              },
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "IMAGE",
+                "link": 2
+              },
+              {
+                "localized_name": "question",
+                "name": "question",
+                "type": "STRING",
+                "link": 3,
+                "widget": {
+                  "name": "question"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 4,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "max_new_tokens",
+                "name": "max_new_tokens",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "max_new_tokens"
+                }
+              },
+              {
+                "localized_name": "do_sample",
+                "name": "do_sample",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "do_sample"
+                }
+              },
+              {
+                "localized_name": "temperature",
+                "name": "temperature",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "temperature"
+                }
+              },
+              {
+                "localized_name": "top_p",
+                "name": "top_p",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "top_p"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "text",
+                "name": "text",
+                "type": "STRING",
+                "links": [
+                  5
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusFlowImageUnderstanding"
+            },
+            "title": "JanusFlow Image Understanding",
+            "widgets_values": [
+              "Describe this image in detail.",
+              42,
+              "randomize",
+              256,
+              false,
+              0.1,
+              0.95
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 0,
+            "type": "JANUSFLOW_MODEL"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 1,
+            "type": "IMAGE"
+          },
+          {
+            "id": 3,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 2,
+            "target_slot": 2,
+            "type": "STRING"
+          },
+          {
+            "id": 4,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 2,
+            "target_slot": 3,
+            "type": "INT"
+          },
+          {
+            "id": 5,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "STRING"
+          }
+        ]
+      }
+    ]
+  }
+}

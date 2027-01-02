@@ -1,0 +1,475 @@
+{
+  "id": "7766a3bc-035b-5130-9a7c-caef77c7aa91",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "f7a1ec8b-6fae-558b-9ebd-63b1087119c5",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        500,
+        310
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "label": "Prompt",
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Image",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0,
+          "label": "Image"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": [],
+        "control_after_generate": "randomize"
+      },
+      "title": "JanusFlow-1.3B T2I",
+      "widgets_values": [
+        "A cute red fox sitting in fresh white snow under soft winter sunlight, sharp wildlife photography.",
+        42
+      ],
+      "widgets_values_named": {
+        "prompt": "A cute red fox sitting in fresh white snow under soft winter sunlight, sharp wildlife photography.",
+        "seed": 42
+      }
+    },
+    {
+      "id": 2,
+      "type": "SaveImage",
+      "pos": [
+        560,
+        0
+      ],
+      "size": [
+        390,
+        390
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "title": "Save Image",
+      "widgets_values": [
+        "JanusFlow_1_3B_T2I"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "JanusFlow_1_3B_T2I"
+      }
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        355
+      ],
+      "size": [
+        500,
+        175
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "title": "JanusFlow-1.3B T2I",
+      "widgets_values": [
+        "### DeepSeek JanusFlow-1.3B (INT8 ConvRot) — Text to Image\n- **Model:** `janusflow-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/` (or `models/diffusion_models/`).\n- **Defaults:** Native fixed `384x384` rectified flow, `30` steps, `cfg_weight=2.0` + `stabilityai/sdxl-vae`.\n- **DynamicVRAM:** Full ComfyUI `ModelPatcherDynamic` weight streaming (`ComfyUI-Janus-ConvRot`)."
+      ],
+      "widgets_values_named": {
+        "text": "### DeepSeek JanusFlow-1.3B (INT8 ConvRot) — Text to Image\n- **Model:** `janusflow-1.3b-int8-convrot.safetensors` in `ComfyUI/models/janus/` (or `models/diffusion_models/`).\n- **Defaults:** Native fixed `384x384` rectified flow, `30` steps, `cfg_weight=2.0` + `stabilityai/sdxl-vae`.\n- **DynamicVRAM:** Full ComfyUI `ModelPatcherDynamic` weight streaming (`ComfyUI-Janus-ConvRot`)."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        80,
+        60
+      ]
+    },
+    "workflowRendererVersion": "LG",
+    "ue_links": []
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "f7a1ec8b-6fae-558b-9ebd-63b1087119c5",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 2,
+          "lastLinkId": 4,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "JanusFlow-1.3B T2I",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            104
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1060,
+            0,
+            180,
+            100
+          ]
+        },
+        "inputs": [
+          {
+            "id": "594b7b47-b1e0-570c-9f1d-20c0d1697f81",
+            "name": "prompt",
+            "type": "STRING",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Prompt",
+            "localized_name": "Prompt"
+          },
+          {
+            "id": "86091321-c75c-5e9e-affd-8bdff698bf6f",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "9ebdb84c-d8c9-5d18-9e07-e28a7e1b9ec0",
+            "name": "images",
+            "type": "IMAGE",
+            "linkIds": [
+              4
+            ],
+            "pos": [
+              1080,
+              30
+            ],
+            "label": "Image"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "JanusFlowModelLoader",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              175
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "checkpoint",
+                "name": "checkpoint",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "checkpoint"
+                }
+              },
+              {
+                "localized_name": "base_repo",
+                "name": "base_repo",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "base_repo"
+                }
+              },
+              {
+                "localized_name": "vae_repo",
+                "name": "vae_repo",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "vae_repo"
+                }
+              },
+              {
+                "localized_name": "dtype",
+                "name": "dtype",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "dtype"
+                }
+              },
+              {
+                "localized_name": "preunpack_w8",
+                "name": "preunpack_w8",
+                "type": "BOOLEAN",
+                "link": null,
+                "shape": 7,
+                "widget": {
+                  "name": "preunpack_w8"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "janusflow_model",
+                "name": "janusflow_model",
+                "type": "JANUSFLOW_MODEL",
+                "links": [
+                  1
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusFlowModelLoader",
+              "models": [
+                {
+                  "name": "janusflow-1.3b-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/JanusFlow-1.3B-ConvRot/resolve/main/janusflow-1.3b-int8-convrot.safetensors",
+                  "directory": "janus",
+                  "hash": "2d84d5040f962314e56277232bd16c2a5bc4980467a309d75ab4170be9467fad",
+                  "hash_type": "SHA256"
+                }
+              ]
+            },
+            "title": "JanusFlow Model Loader (INT8 ConvRot)",
+            "widgets_values": [
+              "janusflow-1.3b-int8-convrot.safetensors",
+              "deepseek-ai/JanusFlow-1.3B",
+              "stabilityai/sdxl-vae",
+              "bfloat16",
+              false
+            ]
+          },
+          {
+            "id": 2,
+            "type": "JanusFlowTextToImage",
+            "pos": [
+              480,
+              0
+            ],
+            "size": [
+              400,
+              250
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "janusflow_model",
+                "name": "janusflow_model",
+                "type": "JANUSFLOW_MODEL",
+                "link": 1
+              },
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "link": 2,
+                "widget": {
+                  "name": "prompt"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 3,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "steps",
+                "name": "steps",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "steps"
+                }
+              },
+              {
+                "localized_name": "cfg_weight",
+                "name": "cfg_weight",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "cfg_weight"
+                }
+              },
+              {
+                "localized_name": "batch_size",
+                "name": "batch_size",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "batch_size"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "links": [
+                  4
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "JanusFlowTextToImage"
+            },
+            "title": "JanusFlow Text to Image (30 steps / CFG 2.0)",
+            "widgets_values": [
+              "A cute red fox sitting in fresh white snow under soft winter sunlight, sharp wildlife photography.",
+              42,
+              "randomize",
+              30,
+              2.0,
+              1
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 0,
+            "type": "JANUSFLOW_MODEL"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 3,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 2,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 4,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          }
+        ]
+      }
+    ]
+  }
+}

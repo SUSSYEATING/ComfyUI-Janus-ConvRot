@@ -4,5 +4,6 @@ Copyright (c) 2026 SUSSYEATING
 Includes MIT-licensed modeling and utility code adapted from:
 - deepseek-ai/Janus (https://github.com/deepseek-ai/Janus, MIT License — LICENSE-CODE)
 
-DeepSeek Janus model weights are distributed separately on Hugging Face under the
-DeepSeek Model License Agreement v1.0.
+DeepSeek Janus-1.3B, Janus-Pro, and JanusFlow-1.3B model weights are distributed separately
+on Hugging Face under their respective upstream licenses (DeepSeek Model License Agreement v1.0
+for Janus-1.3B; MIT License for Janus-Pro and JanusFlow-1.3B).
