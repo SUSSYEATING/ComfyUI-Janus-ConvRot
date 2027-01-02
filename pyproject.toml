@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-janus-convrot"
 description = "ComfyUI custom nodes for DeepSeek Janus-1.3B, Janus-Pro, and JanusFlow-1.3B with native ConvRot (INT8 / INT6 / INT4) & BF16 DynamicVRAM offloading for T2I, VQA Understanding, and EN/ZH chat."
-version = "1.1.0"
+version = "1.1.1"
 license = { file = "LICENSE" }
 dependencies = [
     "comfy-kitchen>=0.2.41",
@@ -13,7 +13,6 @@ dependencies = [
     "einops",
     "pillow",
     "numpy",
-    "attrdict",
 ]
 
 [project.urls]

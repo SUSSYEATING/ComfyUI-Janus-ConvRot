@@ -409,7 +409,7 @@ class JanusFlowConvRotPipeline:
         full_prompt = sft + self.processor.image_gen_tag
         return torch.LongTensor(self.tokenizer.encode(full_prompt))
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def predict_flow_velocity(
         self,
         z: torch.Tensor,
@@ -442,7 +442,7 @@ class JanusFlowConvRotPipeline:
         v_cond, v_uncond = torch.chunk(v, 2, dim=0)
         return float(cfg_weight) * v_cond - (float(cfg_weight) - 1.0) * v_uncond
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate_latents(
         self,
         prompt: str,
@@ -498,7 +498,7 @@ class JanusFlowConvRotPipeline:
             return z, traj
         return z
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def decode_latents(self, z: torch.Tensor) -> List[Image.Image]:
         """Decode [B, 4, 48, 48] rectified-flow latents to 384x384 RGB PIL images via SDXL-VAE."""
         if self.vae is None:
@@ -512,7 +512,7 @@ class JanusFlowConvRotPipeline:
         arr = ((arr + 1.0) * 0.5 * 255.0).round().astype(np.uint8)
         return [Image.fromarray(arr[i], mode="RGB") for i in range(arr.shape[0])]
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate_image(
         self,
         prompt: str,
@@ -533,7 +533,7 @@ class JanusFlowConvRotPipeline:
         imgs = self.decode_latents(z)
         return imgs[0] if int(batch_size) == 1 else imgs
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def kv_decode(
         self,
         *,
@@ -606,7 +606,7 @@ class JanusFlowConvRotPipeline:
 
         return self.tokenizer.decode(out_ids, skip_special_tokens=True).strip()
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def understand_image(
         self,
         image: Image.Image,
@@ -638,7 +638,7 @@ class JanusFlowConvRotPipeline:
             step_callback=step_callback,
         )
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate_text(
         self,
         prompt: str,

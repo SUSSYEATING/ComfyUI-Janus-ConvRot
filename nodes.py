@@ -47,8 +47,14 @@ _DEFAULT_JANUS_DIR = Path(folder_paths.models_dir) / "janus"
 if "janus" not in folder_paths.folder_names_and_paths:
     folder_paths.folder_names_and_paths["janus"] = (
         [str(_DEFAULT_JANUS_DIR)],
-        folder_paths.supported_pt_extensions,
+        {".safetensors"},
     )
+
+ALLOWED_BASE_REPOS = frozenset({
+    "deepseek-ai/Janus-1.3B",
+    "deepseek-ai/Janus-Pro-1B",
+    "deepseek-ai/Janus-Pro-7B",
+})
 
 
 def _get_janus_roots() -> List[Path]:
@@ -149,6 +155,8 @@ def _get_or_load_pipeline(
     ckpt_path = discovered[checkpoint]
     resolved_base = str(ckpt_path) if ckpt_path.is_dir() else _infer_base_repo(checkpoint, base_repo)
     ckpt_file = None if ckpt_path.is_dir() else ckpt_path
+    if ckpt_file is not None and resolved_base not in ALLOWED_BASE_REPOS:
+        raise ValueError(f"Unsupported base_config {resolved_base!r}; allowed: {sorted(ALLOWED_BASE_REPOS)}")
     dtype = torch.bfloat16 if dtype_name == "bfloat16" else torch.float16
     load_device = mm.get_torch_device()
     offload_device = mm.unet_offload_device()
@@ -157,8 +165,21 @@ def _get_or_load_pipeline(
     if cache_key in _PIPE_CACHE:
         return _PIPE_CACHE[cache_key]
 
-    # Release any previously cached Janus checkpoint before loading a new one
+    # Release any previously cached Janus checkpoint and prune from ComfyUI model registry
     if _PIPE_CACHE:
+        for _old_pipe in list(_PIPE_CACHE.values()):
+            _patcher = getattr(_old_pipe, "patcher", None)
+            if _patcher is not None:
+                try:
+                    _patcher.detach(unpatch_all=True)
+                except Exception:
+                    pass
+                try:
+                    mm.current_loaded_models = [
+                        lm for lm in mm.current_loaded_models if getattr(lm, "model", None) is not _patcher
+                    ]
+                except Exception:
+                    pass
         _PIPE_CACHE.clear()
         gc.collect()
         mm.soft_empty_cache()
@@ -168,7 +189,7 @@ def _get_or_load_pipeline(
     p_dir = Path(resolved_base)
     if not p_dir.exists():
         ignore = ["*.safetensors", "*.bin", "*.pt", "*.jpg", "*.png"] if ckpt_file is not None else None
-        p_dir = Path(snapshot_download(str(resolved_base), local_files_only=False, ignore_patterns=ignore))
+        p_dir = Path(snapshot_download(str(resolved_base), local_files_only=False, ignore_patterns=ignore, max_workers=1))
 
     cfg_dict = json.loads((p_dir / "config.json").read_text(encoding="utf-8"))
     if "language_config" in cfg_dict and isinstance(cfg_dict["language_config"], dict):
@@ -284,6 +305,8 @@ def _kv_decode_llama(
             break
         out_ids.append(tid)
         pbar.update_absolute(step + 1, int(max_new_tokens))
+        if step + 1 >= int(max_new_tokens):
+            break
 
         if attention_mask is not None:
             attention_mask = torch.cat(
@@ -353,7 +376,7 @@ class JanusTextToImage:
     FUNCTION = "generate"
     CATEGORY = "Janus"
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate(
         self,
         janus_model: JanusConvRotPipeline,
@@ -431,7 +454,7 @@ class JanusImageUnderstanding:
     FUNCTION = "understand"
     CATEGORY = "Janus"
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def understand(
         self,
         janus_model: JanusConvRotPipeline,
@@ -490,7 +513,7 @@ class JanusTextGeneration:
     FUNCTION = "generate_text"
     CATEGORY = "Janus"
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate_text(
         self,
         janus_model: JanusConvRotPipeline,

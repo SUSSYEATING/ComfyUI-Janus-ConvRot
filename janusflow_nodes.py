@@ -172,6 +172,12 @@ def _get_or_load_handle(
                             _patcher.unpatch_model(device_to=offload_device)
                     except Exception:
                         pass
+                    try:
+                        mm.current_loaded_models = [
+                            lm for lm in mm.current_loaded_models if getattr(lm, "model", None) is not _patcher
+                        ]
+                    except Exception:
+                        pass
         _PIPE_CACHE.clear()
         gc.collect()
         mm.soft_empty_cache()
@@ -182,6 +188,7 @@ def _get_or_load_handle(
         snapshot_download(
             base_repo,
             ignore_patterns=["*.safetensors", "*.bin", "*.pt", "*.jpg", "*.png"],
+            max_workers=1,
         )
     )
     cfg_dict = json.loads((p_dir / "config.json").read_text(encoding="utf-8"))
@@ -379,7 +386,7 @@ class JanusFlowTextToImage:
     FUNCTION = "generate"
     CATEGORY = "Janus/JanusFlow"
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate(
         self,
         janusflow_model: JanusFlowModelHandle,
@@ -432,7 +439,7 @@ class JanusFlowImageUnderstanding:
     FUNCTION = "understand"
     CATEGORY = "Janus/JanusFlow"
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def understand(
         self,
         janusflow_model: JanusFlowModelHandle,
@@ -489,7 +496,7 @@ class JanusFlowTextGeneration:
     FUNCTION = "generate_text"
     CATEGORY = "Janus/JanusFlow"
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate_text(
         self,
         janusflow_model: JanusFlowModelHandle,

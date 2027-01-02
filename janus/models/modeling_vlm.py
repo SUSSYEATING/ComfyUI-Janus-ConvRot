@@ -257,7 +257,7 @@ class MultiModalityCausalLM(MultiModalityPreTrainedModel):
         images_emb_mask = rearrange(images_emb_mask, "b n t -> b (n t)")
 
         # [b, T, D]
-        input_ids[input_ids < 0] = 0  # ignore the image embeddings
+        input_ids = input_ids.clamp(min=0)  # ignore the image embeddings
         inputs_embeds = self.language_model.get_input_embeddings()(input_ids)
 
         # replace with the image embeddings

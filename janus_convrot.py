@@ -260,10 +260,18 @@ def apply_convrot_state_dict(
                 convrot_groupsize=cgs,
             )
         elif fmt in ("w6a8_int8", "asym_w4a8_int8"):
+            s_rel = sd.get(f"{prefix}.weight_s_rel", sd.get(f"{prefix}.weight_scale_rel"))
+            if s_rel is None:
+                raise KeyError(f"Missing s_rel tensor for {prefix}")
+            if s_rel.dtype == torch.uint8:
+                s_rel = s_rel.view(torch.float8_e4m3fn)
+            s_channel = sd.get(f"{prefix}.weight_s_channel", sd.get(f"{prefix}.weight_scale"))
+            if s_channel is None:
+                raise KeyError(f"Missing s_channel tensor for {prefix}")
             mod = ConvRotPackedLinear(
                 qdata=sd[f"{prefix}.weight"],
-                s_rel=sd[f"{prefix}.weight_scale_rel"],
-                s_channel=sd[f"{prefix}.weight_scale"],
+                s_rel=s_rel,
+                s_channel=s_channel,
                 codebook=sd.get(f"{prefix}.weight_codebook"),
                 bias=bias,
                 group_size=int(meta.get("group_size", 16)),
@@ -331,10 +339,20 @@ class JanusConvRotPipeline:
         self.device = torch.device(device)
         self.dtype = dtype
 
+    def _chat_roles(self) -> Tuple[str, str]:
+        try:
+            roles = self.processor.new_chat_template().roles
+            if roles and len(roles) >= 2:
+                return str(roles[0]), str(roles[1])
+        except Exception:
+            pass
+        return "User", "Assistant"
+
     def build_t2i_prompt_tokens(self, prompt: str) -> torch.LongTensor:
+        user_role, asst_role = self._chat_roles()
         conversation = [
-            {"role": "User", "content": prompt},
-            {"role": "Assistant", "content": ""},
+            {"role": user_role, "content": prompt},
+            {"role": asst_role, "content": ""},
         ]
         sft = self.processor.apply_sft_template_for_multi_turn_prompts(
             conversations=conversation,
@@ -344,7 +362,7 @@ class JanusConvRotPipeline:
         full_prompt = sft + self.processor.image_start_tag
         return torch.LongTensor(self.tokenizer.encode(full_prompt))
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate_image(
         self,
         prompt: str,
@@ -406,7 +424,7 @@ class JanusConvRotPipeline:
             return img, generated[0].detach().cpu()
         return img
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def teacher_forced_t2i_cfg_logits(
         self,
         prompt: str,
@@ -429,7 +447,7 @@ class JanusConvRotPipeline:
         logits = self.model.gen_head(hs).float()  # [2, 576, 16384]
         return logits[1] + float(cfg_weight) * (logits[0] - logits[1])
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def understand_image(
         self,
         image: Image.Image,
@@ -437,9 +455,10 @@ class JanusConvRotPipeline:
         max_new_tokens: int = 128,
         do_sample: bool = False,
     ) -> str:
+        user_role, asst_role = self._chat_roles()
         conv = [
-            {"role": "User", "content": f"<image_placeholder>\n{question}", "images": ["input.png"]},
-            {"role": "Assistant", "content": ""},
+            {"role": user_role, "content": f"<image_placeholder>\n{question}", "images": ["input.png"]},
+            {"role": asst_role, "content": ""},
         ]
         prep = self.processor(conversations=conv, images=[image.convert("RGB")], force_batchify=True).to(self.device, dtype=self.dtype)
         inputs_embeds = self.model.prepare_inputs_embeds(**prep)
@@ -455,16 +474,17 @@ class JanusConvRotPipeline:
         )
         return self.tokenizer.decode(out[0].cpu().tolist(), skip_special_tokens=True).strip()
 
-    @torch.inference_mode()
+    @torch.no_grad()
     def generate_text(
         self,
         prompt: str,
         max_new_tokens: int = 128,
         do_sample: bool = False,
     ) -> str:
+        user_role, asst_role = self._chat_roles()
         conv = [
-            {"role": "User", "content": prompt},
-            {"role": "Assistant", "content": ""},
+            {"role": user_role, "content": prompt},
+            {"role": asst_role, "content": ""},
         ]
         sft = self.processor.apply_sft_template_for_multi_turn_prompts(
             conversations=conv,

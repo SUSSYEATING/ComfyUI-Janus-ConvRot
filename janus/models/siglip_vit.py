@@ -671,12 +671,6 @@ def create_siglip_vit(
     )
 
     if ckpt_path:
-        state_dict = torch.load(ckpt_path, map_location="cpu")
-
-        incompatible_keys = model.load_state_dict(state_dict, strict=False)
-        print(
-            f"SigLIP-ViT restores from {ckpt_path},\n"
-            f"\tincompatible_keys:', {incompatible_keys}."
-        )
+        raise ValueError("Unsafe pickle ckpt_path loading is disabled; use safetensors checkpoints.")
 
     return model
